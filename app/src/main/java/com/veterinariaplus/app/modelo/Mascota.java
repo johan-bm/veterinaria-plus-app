@@ -28,7 +28,7 @@ public class Mascota extends EntidadBase {
     private String nombre;
 
     @NotNull(message = "{mascota.especie.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "especie_id", nullable = false)
     private Especie especie;
 
@@ -45,7 +45,7 @@ public class Mascota extends EntidadBase {
     private Sexo sexo;
 
     @NotNull(message = "{mascota.propietario.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "propietario_id", nullable = false)
     private Propietario propietario;
 

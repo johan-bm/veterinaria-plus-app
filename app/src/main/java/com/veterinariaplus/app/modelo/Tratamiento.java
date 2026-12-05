@@ -40,7 +40,7 @@ import java.util.Set;
 public class Tratamiento extends EntidadBase {
 
     @NotNull(message = "{tratamiento.historialClinico.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "historial_id", nullable = false)
     private HistorialClinico historialClinico;
 

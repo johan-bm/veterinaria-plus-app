@@ -29,9 +29,27 @@ spring:
       hibernate:
         format_sql: true
     show-sql: false
+    # Por defecto, Spring Boot ejecuta data.sql ANTES de que Hibernate
+    # cree las tablas (ddl-auto: update), lo que hace fallar el script
+    # de catalogos iniciales con "relation does not exist". Esta opcion
+    # retrasa data.sql hasta despues de que el esquema este listo.
+    defer-datasource-initialization: true
+
+  # Ejecuta src/main/resources/data.sql al iniciar la aplicacion, despues
+  # de que Hibernate crea o actualiza las tablas. Carga los catalogos
+  # iniciales de Especie y Especialidad, necesarios para dar de alta
+  # mascotas y veterinarios desde la interfaz.
+  sql:
+    init:
+      mode: always
 
 server:
   port: 8080
+  tomcat:
+    # Redirecciones relativas (Location: /citas) en lugar de absolutas.
+    # Asi el navegador conserva siempre el host y el puerto que ya usa,
+    # incluso detras de un proxy reverso como Nginx.
+    use-relative-redirects: true
 
 # Actuator: expone /actuator/health para verificacion de salud del
 # contenedor (usado por docker-compose healthcheck y por el pipeline CI/CD)

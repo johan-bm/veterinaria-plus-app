@@ -24,7 +24,7 @@ import java.util.List;
 public class HistorialClinico extends EntidadBase {
 
     @NotNull(message = "{historial.cita.requerido}")
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "cita_id", nullable = false, unique = true)
     private Cita cita;
 

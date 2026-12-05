@@ -33,7 +33,7 @@ public class Veterinario extends EntidadBase {
     private String cedulaProfesional;
 
     @NotNull(message = "{veterinario.especialidad.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "especialidad_id", nullable = false)
     private Especialidad especialidad;
 

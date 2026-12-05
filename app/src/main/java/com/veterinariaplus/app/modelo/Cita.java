@@ -27,12 +27,12 @@ import java.time.LocalTime;
 public class Cita extends EntidadBase {
 
     @NotNull(message = "{cita.mascota.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "mascota_id", nullable = false)
     private Mascota mascota;
 
     @NotNull(message = "{cita.veterinario.requerido}")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "veterinario_id", nullable = false)
     private Veterinario veterinario;
 
