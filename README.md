@@ -36,6 +36,29 @@ La aplicación **no tiene autenticación**: se entra directamente a http://local
 
 Al iniciar se cargan datos de ejemplo para probar de inmediato: 2 propietarios, 2 mascotas (Firulais y Michi), 2 veterinarios, 2 medicamentos (uno con stock bajo, que activa la alerta de inicio) y 2 citas, además de los catálogos de especies y especialidades.
 
+## API REST
+
+Además de las pantallas, la aplicación expone una API JSON bajo `/api` (la misma URL base: `http://localhost:8080`).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/mascotas?texto=` | Lista las mascotas; `texto` filtra por nombre, especie o propietario |
+| GET | `/api/mascotas/{id}` | Detalle de una mascota (404 si no existe) |
+| POST | `/api/mascotas` | Crea una mascota (201 con su `Location`; 400 si faltan datos) |
+| GET | `/api/citas?desde=&hasta=` | Lista las citas; con `desde` y `hasta` (AAAA-MM-DD) filtra por rango |
+| GET | `/api/citas/{id}` | Detalle de una cita (404 si no existe) |
+| POST | `/api/citas` | Agenda una cita (201; **409** si el veterinario ya tiene otra en ese horario) |
+| GET | `/api/medicamentos` | Catálogo de medicamentos con el indicador `stockBajo` |
+| GET | `/api/medicamentos/stock-bajo` | Solo los medicamentos por debajo del mínimo |
+
+```bash
+curl http://localhost:8080/api/mascotas
+curl -X POST http://localhost:8080/api/mascotas -H "Content-Type: application/json" \
+     -d '{"nombre":"Rex","especieId":1,"propietarioId":1}'
+```
+
+Los errores se devuelven como JSON (RFC 9457) con el estado HTTP correspondiente.
+
 ## Comandos útiles
 
 | Acción | Comando |
@@ -55,7 +78,7 @@ Sin instalar Java ni Maven (se ejecutan dentro de un contenedor):
 docker run --rm -v "$PWD/app":/app:Z -w /app maven:3.9-eclipse-temurin-21 mvn -B verify
 ```
 
-Ejecuta las 89 pruebas con H2 en memoria y verifica que la cobertura de JaCoCo sea de al menos 60 %. El reporte HTML queda en `app/target/site/jacoco/index.html`.
+Ejecuta las 103 pruebas con H2 en memoria y verifica que la cobertura de JaCoCo sea de al menos 60 %. El reporte HTML queda en `app/target/site/jacoco/index.html`.
 Con Java 21 y Maven instalados también sirve `cd app && mvn verify`.
 
 ## Estructura del repositorio
@@ -63,7 +86,7 @@ Con Java 21 y Maven instalados también sirve `cd app && mvn verify`.
 ```
 compose.yaml            Orquesta los 3 servicios (db, app, nginx) y el volumen
 .env.example            Plantilla de configuración sin secretos reales (se copia a .env)
-app/                    Código de la aplicación + Dockerfile (2 etapas) + pom.xml + pruebas
+app/                    Código de la aplicación (web + API REST) + Dockerfile (2 etapas) + pom.xml + pruebas
 nginx/                  Dockerfile y nginx.conf del proxy reverso
 db/                     Dockerfile de PostgreSQL
 .github/workflows/      Pipeline de CI/CD (GitHub Actions)
