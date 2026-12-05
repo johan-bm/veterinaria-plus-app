@@ -1,8 +1,5 @@
 name: CI/CD - Veterinaria+
 
-# Integracion continua (CI): compila, prueba y mide cobertura en cada push y pull request.
-# Prueba de humo: levanta los 3 contenedores con compose.yaml y consulta la aplicacion.
-# Entrega continua (CD): al integrar a main publica las imagenes en GitHub Container Registry.
 on:
   push:
     branches: [ "main" ]
@@ -13,10 +10,49 @@ permissions:
   contents: read
 
 jobs:
+  verify-deliverables:
+    name: Verificar entregables y permisos en repositorio
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar archivos obligatorios en la raiz
+        run: |
+          test -f README.md
+          test -f compose.yaml
+          test -f .env.example
+          test -f BMJE_1410093_reporte.md
+          test -f BMJE_1410093_guia.md
+          echo "Archivos obligatorios presentes en la raiz."
+
+      - name: Comprobar scripts con permiso de ejecucion en Git
+        run: |
+          scripts=$(git ls-files --stage '*.sh' | awk '{print $1 " " $4}')
+          echo "$scripts"
+          if [ -z "$scripts" ]; then
+            echo "Aviso: no se encontraron scripts .sh rastreados en Git."
+          else
+            echo "$scripts" | while read -r mode path; do
+              if [ "$mode" != "100755" ]; then
+                echo "Error: $path tiene modo $mode (se esperaba 100755)."
+                exit 1
+              fi
+            done
+          fi
+
+      - name: Verificar que .env.example no contenga secretos obvios
+        run: |
+          if grep -iE "(password|secret|token|api_key)=.{12,}" .env.example | grep -qvE "(cambiar|example|tu_|changeme|password123|postgres)"; then
+            echo "Posible secreto real encontrado en .env.example"
+            exit 1
+          fi
+          echo ".env.example verificado."
 
   build-and-test:
     name: Compilar, pruebas unitarias y cobertura (JaCoCo)
     runs-on: ubuntu-latest
+    needs: verify-deliverables
     defaults:
       run:
         working-directory: app
@@ -34,7 +70,7 @@ jobs:
       - name: Compilar
         run: mvn -B clean compile
 
-      - name: Pruebas y verificacion de cobertura (mvn verify aplica las reglas de JaCoCo del pom.xml)
+      - name: Pruebas y verificacion de cobertura (JaCoCo)
         run: mvn -B verify
 
       - name: Publicar reporte de cobertura
@@ -61,41 +97,48 @@ jobs:
       - name: Descargar codigo del repositorio
         uses: actions/checkout@v4
 
-      - name: Crear .env desde la plantilla (mismo paso previo que pide el README)
+      - name: Crear .env desde .env.example
         run: cp .env.example .env
 
       - name: Construir y levantar los 3 servicios
         run: docker compose up -d --build
 
-      - name: Esperar a que la aplicacion responda por Nginx (hasta 5 min)
+      - name: Esperar a que la aplicacion responda por Nginx
         run: |
           for i in $(seq 1 60); do
             if curl -fs http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
-              echo "Aplicacion lista"; exit 0
+              echo "Aplicacion lista"
+              exit 0
             fi
             sleep 5
           done
-          echo "La aplicacion no respondio a tiempo"; docker compose ps; docker compose logs; exit 1
+          docker compose ps
+          docker compose logs
+          exit 1
 
-      - name: Comprobar pantallas y datos de ejemplo
+      - name: Comprobar pantallas, API y datos de ejemplo
         run: |
           curl -fs http://localhost:8080/mascotas | grep -q "Firulais"
           curl -fs http://localhost:8080/api/mascotas | grep -q "Firulais"
           curl -fs http://localhost:8080/api/medicamentos/stock-bajo | grep -q '"stockBajo":true'
           curl -fs -o /dev/null -w "propietarios: %{http_code}\n" http://localhost:8080/propietarios
 
-      - name: Comprobar que los datos persisten tras down y up
+      - name: Comprobar persistencia tras down y up
         run: |
           docker compose down
           docker volume ls | grep -q veterinaria_datos
           docker compose up -d
           for i in $(seq 1 60); do
-            curl -fs http://localhost:8080/mascotas 2>/dev/null | grep -q "Firulais" && exit 0
+            if curl -fs http://localhost:8080/mascotas 2>/dev/null | grep -q "Firulais"; then
+              echo "Persistencia verificada"
+              exit 0
+            fi
             sleep 5
           done
-          docker compose logs; exit 1
+          docker compose logs
+          exit 1
 
-      - name: Apagar y limpiar
+      - name: Apagar y limpiar volumenes de prueba
         if: always()
         run: docker compose down -v
 
@@ -114,16 +157,17 @@ jobs:
       - name: Descargar codigo del repositorio
         uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Iniciar sesion en ghcr.io con el token del propio flujo (no se guarda ningun secreto)
+      - name: Iniciar sesion en ghcr.io
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: "Construir y publicar la imagen (etiquetas - SHA del commit y latest)"
+      - name: Construir y publicar imagen en ghcr.io
         uses: docker/build-push-action@v6
         with:
           context: ./${{ matrix.servicio }}
