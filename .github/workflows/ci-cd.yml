@@ -122,21 +122,42 @@ jobs:
           curl -fs http://localhost:8080/api/mascotas | grep -q "Firulais"
           curl -fs http://localhost:8080/api/medicamentos/stock-bajo | grep -q '"stockBajo":true'
           curl -fs -o /dev/null -w "propietarios: %{http_code}\n" http://localhost:8080/propietarios
+          curl -fs http://localhost:8080/ | grep -q "estilos.css"
+          curl -fs -o /dev/null -w "estilos.css: %{http_code}\n" http://localhost:8080/css/estilos.css
 
       - name: Comprobar persistencia tras down y up
         run: |
+          curl -fs -X POST http://localhost:8080/api/mascotas \
+            -H "Content-Type: application/json" \
+            -d '{"nombre":"PruebaPersistencia","especieId":1,"propietarioId":1}'
           docker compose down
           docker volume ls | grep -q veterinaria_datos
           docker compose up -d
           for i in $(seq 1 60); do
-            if curl -fs http://localhost:8080/mascotas 2>/dev/null | grep -q "Firulais"; then
-              echo "Persistencia verificada"
+            if curl -fs http://localhost:8080/api/mascotas 2>/dev/null | grep -q "PruebaPersistencia"; then
+              echo "Persistencia verificada: el registro creado sigue presente"
               exit 0
             fi
             sleep 5
           done
           docker compose logs
           exit 1
+
+      - name: Resumen de evidencias
+        run: |
+          {
+            echo '## Evidencias de la prueba de humo'
+            echo '- Los 3 servicios se construyen y levantan con `docker compose up --build`.'
+            echo '- La interfaz, su hoja de estilos y la API responden a traves de Nginx.'
+            echo '- Un registro creado por la API se conserva despues de `down` y `up`.'
+            echo '```'
+            docker compose ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}"
+            echo '```'
+            echo '```json'
+            curl -fs http://localhost:8080/api/mascotas
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apagar y limpiar volumenes de prueba
         if: always()
@@ -151,6 +172,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         servicio: [app, nginx, db]
     steps:
@@ -173,7 +195,9 @@ jobs:
           context: ./${{ matrix.servicio }}
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/veterinaria-${{ matrix.servicio }}:${{ github.sha }}
-            ghcr.io/${{ github.repository_owner }}/veterinaria-${{ matrix.servicio }}:latest
+            ghcr.io/${{ github.repository }}-${{ matrix.servicio }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}-${{ matrix.servicio }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.servicio }}
           cache-to: type=gha,mode=max,scope=${{ matrix.servicio }}
