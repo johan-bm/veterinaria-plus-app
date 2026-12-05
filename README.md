@@ -19,6 +19,17 @@ Spring Boot + PostgreSQL + Nginx, empaquetada en **3 contenedores Docker**.
 
 ## Puesta en marcha (3 comandos)
 
+### Linux
+
+```bash
+git clone https://github.com/johan-bm/veterinaria-plus-app.git
+cd veterinaria-plus-app
+cp .env.example .env            # único paso previo
+sudo docker compose up --build
+```
+
+### Windows y macOS (Docker Desktop)
+
 ```bash
 git clone https://github.com/johan-bm/veterinaria-plus-app.git
 cd veterinaria-plus-app
@@ -26,11 +37,11 @@ cp .env.example .env            # único paso previo
 docker compose up --build
 ```
 
+> En Linux, `sudo` evita el error `permission denied` y se usa solo en los comandos `docker`, no en `git` ni en `cp`. Si tu usuario ya pertenece al grupo `docker`, puedes omitirlo.
+
 La primera vez tarda entre 3 y 8 minutos (compila el proyecto dentro de Docker). Cuando termine, abre **http://localhost:8080**.
 
-Para dejarlo en segundo plano usa `docker compose up -d --build`.
-
-> **Linux:** si Docker responde `permission denied`, antepón `sudo` a los comandos `docker` (por ejemplo `sudo docker compose up --build`) o agrega tu usuario al grupo `docker`. En Windows y macOS no se usa `sudo`.
+Para dejarlo en segundo plano usa `sudo docker compose up -d --build` (Linux) o `docker compose up -d --build` (Windows y macOS).
 
 ## Usuarios de prueba
 
@@ -63,6 +74,8 @@ Los errores se devuelven como JSON (RFC 9457) con el estado HTTP correspondiente
 
 ## Comandos útiles
 
+En Linux antepón `sudo` a estos comandos.
+
 | Acción | Comando |
 |---|---|
 | Ver el estado de los 3 contenedores | `docker compose ps` |
@@ -77,6 +90,10 @@ Los errores se devuelven como JSON (RFC 9457) con el estado HTTP correspondiente
 Sin instalar Java ni Maven (se ejecutan dentro de un contenedor):
 
 ```bash
+# Linux
+sudo docker run --rm -v "$PWD/app":/app:Z -w /app maven:3.9-eclipse-temurin-21 mvn -B verify
+
+# Windows y macOS
 docker run --rm -v "$PWD/app":/app:Z -w /app maven:3.9-eclipse-temurin-21 mvn -B verify
 ```
 
