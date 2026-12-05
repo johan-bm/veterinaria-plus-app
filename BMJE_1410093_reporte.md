@@ -242,7 +242,7 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 ## 9. Gestión del proyecto: commits, tablero y pipeline
 
 - **Control de versiones:** Git y GitHub. Los commits describen cada cambio (modelo y servicios, pruebas, pipeline, reestructuración, contenedores, scripts y documentación).
-- **Tablero de tareas:** GitHub Projects del repositorio (pestaña *Projects*), con las columnas *Por hacer*, *En curso* y *Hecho* y tarjetas vinculadas a *issues*.
+- **Tablero de tareas:** [GitHub Projects de Veterinaria+](https://github.com/users/johan-bm/projects/1/views/1), con las columnas *Todo*, *In Progress* y *Done* y tarjetas vinculadas a *issues* del repositorio.
 - **Pipeline de integración y entrega continuas** (`.github/workflows/ci-cd.yml`):
 
 ![Pipeline de CI/CD](imagenes/pipeline_ci_cd.png)

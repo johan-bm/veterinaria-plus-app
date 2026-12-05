@@ -9,6 +9,7 @@ Spring Boot + PostgreSQL + Nginx, empaquetada en **3 contenedores Docker**.
 |---|---|
 | Reporte técnico | [BMJE_1410093_reporte.md](BMJE_1410093_reporte.md) |
 | Guía de estudio contestada | [BMJE_1410093_guia.md](BMJE_1410093_guia.md) |
+| Tablero de tareas | [GitHub Projects](https://github.com/users/johan-bm/projects/1/views/1) |
 
 ## Requisitos
 
