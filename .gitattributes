@@ -1,10 +1,7 @@
-# Normaliza finales de linea: los scripts y la configuracion deben ser LF para correr en Linux/macOS
+# Normaliza finales de linea: la configuracion debe ser LF para correr en Linux/macOS
 * text=auto
-*.sh text eol=lf
-*.desktop text eol=lf
 *.conf text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf
 Dockerfile text eol=lf
 *.png binary
-*.pdf binary

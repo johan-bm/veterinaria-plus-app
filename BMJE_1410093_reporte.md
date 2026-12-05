@@ -175,7 +175,6 @@ Más allá del libro: Docker Compose, el `Dockerfile` de dos etapas, los *health
 - **Exposición mínima:** solo Nginx publica puerto; la base de datos no es accesible desde fuera.
 - **Persistencia:** el volumen sobrevive a `docker compose down`; solo `down -v` lo borra.
 - **Configuración sin secretos en el repositorio:** `.env` está en `.gitignore`; se versiona `.env.example` con valores de demostración. El código y las imágenes no contienen contraseñas: las toman de variables de entorno al arrancar (`application-docker.yml` exige `DB_PASSWORD` sin valor por defecto).
-- **Instalador para usuarios no técnicos (Linux):** `instalar.sh` y `Instalar-Veterinaria.desktop` instalan Docker en Fedora, crean el icono en el menú y abren el navegador.
 
 ## 6. Modelo de servicio y de despliegue en la nube
 

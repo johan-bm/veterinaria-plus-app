@@ -1,7 +1,6 @@
 # =========================================================
 # Configuracion principal de Veterinaria+
 # Perfil activo por defecto: docker (para despliegue en contenedores)
-# Para desarrollo local sin Docker, usar: --spring.profiles.active=local
 # =========================================================
 
 spring:

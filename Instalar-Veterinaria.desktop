@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Instalar Veterinaria+
-Comment=Instala e inicia Veterinaria+ (pide tu contraseña)
-Exec=bash -c 'cd "$(dirname "$1")" && VET_MENU=1 bash ./instalar.sh' _ %k
-Icon=system-software-install
-Terminal=true
-Categories=Utility;

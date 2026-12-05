@@ -91,9 +91,7 @@ nginx/                  Dockerfile y nginx.conf del proxy reverso
 db/                     Dockerfile de PostgreSQL
 .github/workflows/      Pipeline de CI/CD (GitHub Actions)
 imagenes/               Diagramas usados en el reporte
-docs/                   Documentos de la primera etapa del proyecto (requerimientos, manual, plan de trabajo)
 BMJE_1410093_*.md       Reporte técnico y guía de estudio
-*.sh, *.desktop         Scripts de arranque e instalador de doble clic para Linux (opcionales)
 ```
 
 ## Arquitectura
@@ -104,10 +102,6 @@ Navegador → nginx (:8080→80) → app Spring Boot (:8080 interno) → db Post
 ```
 
 Solo nginx publica un puerto al equipo. El detalle está en el [reporte técnico](BMJE_1410093_reporte.md).
-
-## Instalador de doble clic (Linux, opcional)
-
-En Fedora/Linux, `./instalar.sh` (o doble clic en `Instalar-Veterinaria.desktop`) instala Docker si falta, crea el icono *Veterinaria+* en el menú de aplicaciones, inicia todo y abre el navegador. `./iniciar.sh` y `./detener.sh` hacen lo mismo que `docker compose up/down` y funcionan también en macOS.
 
 ## Problemas comunes
 
