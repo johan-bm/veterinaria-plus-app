@@ -20,8 +20,8 @@ Spring Boot + PostgreSQL + Nginx, empaquetada en **3 contenedores Docker**.
 ## Puesta en marcha (3 comandos)
 
 ```bash
-git clone https://github.com/johan-bm/veterinaria-plus.git
-cd veterinaria-plus
+git clone https://github.com/johan-bm/veterinaria-plus-app.git
+cd veterinaria-plus-app
 cp .env.example .env            # único paso previo
 docker compose up --build
 ```

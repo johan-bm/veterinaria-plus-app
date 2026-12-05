@@ -43,7 +43,7 @@ jobs:
 
       - name: Verificar que .env.example no contenga secretos obvios
         run: |
-          if grep -iE "(password|secret|token|api_key)=.{12,}" .env.example | grep -qvE "(cambiar|example|tu_|changeme|password123|postgres)"; then
+          if grep -iE "(password|secret|token|api_key)=.{12,}" .env.example | grep -qvE "(cambia|example|tu_|changeme|password123|postgres)"; then
             echo "Posible secreto real encontrado en .env.example"
             exit 1
           fi

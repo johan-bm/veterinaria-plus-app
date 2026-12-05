@@ -8,7 +8,7 @@
 | **Cuenta** | 1410093 |
 | **Profesor** | Dr. J. Servin |
 | **Proyecto** | Veterinaria+, sistema de gestión de una clínica veterinaria |
-| **Repositorio** | https://github.com/johan-bm/veterinaria-plus |
+| **Repositorio** | https://github.com/johan-bm/veterinaria-plus-app |
 
 ## Índice
 
@@ -262,13 +262,15 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 
 ## 9. Gestión del proyecto: commits, tablero y pipeline
 
-- **Control de versiones:** Git y GitHub. Los commits describen cada cambio (modelo y servicios, pruebas, pipeline, reestructuración, contenedores, scripts y documentación).
+- **Control de versiones:** Git y GitHub. Los commits describen cada cambio (modelo y servicios, pruebas, pipeline, reestructuración, contenedores y documentación).
 - **Tablero de tareas:** [GitHub Projects de Veterinaria+](https://github.com/users/johan-bm/projects/1/views/1), con las columnas *Todo*, *In Progress* y *Done* y tarjetas vinculadas a *issues* del repositorio.
 - **Pipeline de integración y entrega continuas** (`.github/workflows/ci-cd.yml`):
 
 ![Pipeline de CI/CD](imagenes/pipeline_ci_cd.png)
 
-*Figura 4. Tres etapas: pruebas con cobertura, prueba de humo con Docker Compose y publicación de imágenes.*
+*Figura 4. Etapas principales: pruebas con cobertura, prueba de humo con Docker Compose y publicación de imágenes. Antes de ellas se ejecuta una comprobación de entregables.*
+
+Antes de las tres etapas, el job **verify-deliverables** comprueba que existan los archivos obligatorios en la raíz, el permiso de ejecución de los scripts `.sh` (si los hay) y que `.env.example` no contenga secretos evidentes.
 
 1. **build-and-test:** compila, ejecuta las 103 pruebas y verifica la cobertura de JaCoCo; conserva los reportes como artefactos.
 2. **compose-smoke-test:** copia `.env.example` a `.env`, levanta los tres servicios, comprueba las pantallas y la API a través de Nginx y verifica la persistencia de datos.
@@ -281,6 +283,7 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 - La **API REST** cubre mascotas, citas y medicamentos; propietarios y veterinarios solo se administran desde la interfaz web y la API no tiene autenticación.
 - Bootstrap se carga desde un **CDN**: sin internet las pantallas pierden sus estilos.
 - Las credenciales de `.env.example` son de **demostración**; en un uso real deben cambiarse antes del primer arranque.
+- El historial de Git conserva, en versiones antiguas, una contraseña de desarrollo local (`veterinaria_pass`) que la versión actual ya no usa; no debe reutilizarse.
 - La cobertura es de ≈ 62 %, por encima del mínimo exigido pero con margen de mejora.
 - Falta HTTPS, respaldos automáticos y observabilidad (sección 6.4).
 

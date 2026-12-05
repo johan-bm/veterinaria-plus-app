@@ -644,7 +644,7 @@ Una función HTTP recibe 300 peticiones/s con duración promedio de 250 ms. La c
 (a) Ley de Little: L = λW = 300 × 0.25 = 75 ejecuciones concurrentes. El límite es 50 < 75, así que la cuenta se satura. Rendimiento máximo = 50 / 0.25 s = 200 req/s; los 100 req/s restantes (33 %) se rechazan (*throttling*, HTTP 429) o se encolan. Hay que subir el límite a 75 o más (en la práctica con margen, por ejemplo 100).
 
 (b) Promedio = 0.98 × 80 + 0.02 × (80 + 900) = 78.4 + 19.6 = 98 ms.
-Percentil 99: como el 2 % (más del 1 %) de las peticiones sufre arranque en frío, el 99 % cae dentro de ese grupo: p99 ≈ 80 + 900 = 980 ms. El promedio engaña porque diluye la cola: 98 ms parece cercano a los 80 ms en caliente, pero 1 de cada 50 usuarios espera ≈ 12 veces más.
+Percentil 99: como el 2 % (más del 1 %) de las peticiones sufre arranque en frío, el percentil 99 cae dentro de ese grupo: p99 ≈ 80 + 900 = 980 ms. El promedio engaña porque diluye la cola: 98 ms parece cercano a los 80 ms en caliente, pero 1 de cada 50 usuarios espera ≈ 12 veces más.
 
 (c) Técnicas: (1) concurrencia aprovisionada o instancias precalentadas, que elimina el arranque en frío pero se paga capacidad ociosa y se pierde parte del modelo de pago por uso; (2) reducir el paquete y la inicialización (dependencias mínimas, *runtime* ligero, inicializar fuera del manejador), que requiere esfuerzo de desarrollo y tiene un límite.
 
