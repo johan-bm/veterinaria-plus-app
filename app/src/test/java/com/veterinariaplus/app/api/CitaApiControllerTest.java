@@ -71,7 +71,7 @@ class CitaApiControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(5))
                 .andExpect(jsonPath("$[0].mascota").value("Firulais"))
-                .andExpect(jsonPath("$[0].veterinario").value("Luis Perez"))
+                .andExpect(jsonPath("$[0].veterinario").value("Dr(a). Luis Perez"))
                 .andExpect(jsonPath("$[0].estado").value("AGENDADA"));
     }
 
