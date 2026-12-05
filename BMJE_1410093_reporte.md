@@ -25,6 +25,8 @@
 11. Código de terceros y herramientas de apoyo
 12. Referencias
 
+Anexo. Evidencias de cumplimiento
+
 ---
 
 ## 1. Descripción del proyecto
@@ -315,3 +317,71 @@ Antes de las tres etapas, el job **verify-deliverables** comprueba que existan l
 - Bootstrap team. *Bootstrap 5.3 documentation*. https://getbootstrap.com/docs/5.3/
 - JaCoCo project. *JaCoCo documentation*. https://www.jacoco.org/jacoco/trunk/doc/
 - GitHub, Inc. *GitHub Actions documentation*. https://docs.github.com/actions
+
+---
+
+## Anexo. Evidencias de cumplimiento
+
+Las capturas E1 a E6 se tomaron el 4 de diciembre de 2026 en un equipo con Windows, siguiendo el README sobre un clon limpio del repositorio. La ejecución de referencia del pipeline es [CI/CD #4](https://github.com/johan-bm/veterinaria-plus-app/actions/runs/47472431655) (commit `c63a742`), en la que terminaron con éxito sus seis *jobs*.
+
+### A.1 Entregables
+
+| Entregable (criterio) | Dónde está | Evidencia |
+|---|---|---|
+| Código de la aplicación: interfaz, API y base de datos (2) | [`app/`](app/) | E2, E3 y E5 |
+| `Dockerfile` por servicio y `.dockerignore` (3) | [`app/`](app/), [`nginx/`](nginx/), [`db/`](db/) | E1 y E8: las tres imágenes se construyen y publican |
+| `compose.yaml` que levanta todos los servicios (4) | [`compose.yaml`](compose.yaml) | E1 y *job* `compose-smoke-test` |
+| Guía de estudio contestada (5) | [`BMJE_1410093_guia.md`](BMJE_1410093_guia.md) | 30 ejercicios con procedimiento |
+| Historial de commits, tablero y pipeline (6) | [Commits](https://github.com/johan-bm/veterinaria-plus-app/commits/main), [tablero](https://github.com/users/johan-bm/projects/1/views/1), [`ci-cd.yml`](.github/workflows/ci-cd.yml) | E7, E8 y E9 |
+| `.env.example` sin contraseñas reales y sin secretos (7) | [`.env.example`](.env.example), [`.gitignore`](.gitignore) | *Job* `verify-deliverables`; `.env` no se versiona ni se copia a la imagen (ver la nota sobre el historial en la sección 10) |
+| Reporte técnico (1 y 8) | Este documento | Secciones 3 (arquitectura), 6 (nube), 7 (decisiones), 8 (pruebas), 11 (código de terceros) y 12 (referencias) |
+
+### A.2 Comprobaciones previas al envío
+
+| Comprobación | Resultado | Evidencia |
+|---|---|---|
+| El reporte y la guía tienen el nombre indicado y están en la raíz | Cumple | *Job* `verify-deliverables` |
+| Clonar el repositorio y seguir el README | Cumple | E1 (carpeta `prueba-limpia`) |
+| `docker compose up --build` levanta todo; el único paso previo es copiar `.env.example` a `.env` | Cumple | E1 y *job* `compose-smoke-test` |
+| Scripts de arranque con permiso de ejecución | No aplica: el proyecto no usa scripts `.sh` | *Job* `verify-deliverables` |
+| Las contraseñas de prueba del README coinciden con la base de datos | No aplica: la aplicación no tiene autenticación | [README](README.md) |
+| Los datos se conservan después de `down` y `up` | Cumple | E3, E4 y *job* `compose-smoke-test`, que crea un registro y verifica que siga |
+| Las pruebas se ejecutan y la interfaz se ve con sus estilos | Cumple | E6 y E2 |
+
+### A.3 Capturas
+
+**E1.** Los tres servicios en ejecución desde un clon limpio; `db` y `app` en estado *healthy*.
+
+![Evidencia E1](imagenes/evidencias/01-contenedores.png)
+
+**E2.** Pantalla de inicio con estilos y alerta de stock bajo.
+
+![Evidencia E2](imagenes/evidencias/02-inicio.png)
+
+**E3.** Registro `PruebaEvidencia` creado desde la interfaz, antes de reiniciar.
+
+![Evidencia E3](imagenes/evidencias/03-antes.png)
+
+**E4.** El mismo registro después de `docker compose down` y `docker compose up -d`.
+
+![Evidencia E4](imagenes/evidencias/04-despues.png)
+
+**E5.** Respuesta JSON de `GET /api/mascotas`, que incluye el registro creado.
+
+![Evidencia E5](imagenes/evidencias/05-api.png)
+
+**E6.** Final de `mvn -B verify`: reglas de cobertura cumplidas y `BUILD SUCCESS`.
+
+![Evidencia E6](imagenes/evidencias/06-pruebas.png)
+
+**E7.** Ejecución #4 del pipeline terminada con éxito.
+
+![Evidencia E7](imagenes/evidencias/07-pipeline.png)
+
+**E8.** Imágenes de los tres servicios publicadas en GitHub Container Registry.
+
+![Evidencia E8](imagenes/evidencias/08-imagenes.png)
+
+**E9.** Tablero de tareas del proyecto.
+
+![Evidencia E9](imagenes/evidencias/09-tablero.png)
