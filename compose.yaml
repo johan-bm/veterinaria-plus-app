@@ -1,58 +1,64 @@
 # =========================================================
-# Orquestación de Veterinaria+: aplicación Spring Boot + PostgreSQL
+# Veterinaria+  -  3 servicios: db (PostgreSQL), app (Spring Boot) y nginx (proxy)
 #
-# Uso:
-#   docker compose up -d --build   (primera vez o tras cambios de código)
-#   docker compose up -d           (levantar sin reconstruir)
-#   docker compose down            (detener y eliminar contenedores)
-#   docker compose down -v         (detener y BORRAR también los datos)
-#   docker compose logs -f app     (ver logs de la aplicación en vivo)
+# Uso (unico paso previo: cp .env.example .env):
+#   docker compose up --build      construye e inicia todo
+#   docker compose down            detiene (los datos se conservan en el volumen)
+#   docker compose down -v         detiene y BORRA los datos
+#   docker compose logs -f app     ver la bitacora de la aplicacion
 # =========================================================
-
 services:
 
   db:
-    image: postgres:15
+    build: ./db
+    image: veterinaria-db:1.0
     container_name: veterinaria-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: veterinaria_plus
-      POSTGRES_USER: veterinaria_user
-      POSTGRES_PASSWORD: veterinaria_pass
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: "${DB_NAME:?Falta .env - ejecuta: cp .env.example .env}"
+      POSTGRES_USER: "${DB_USER:?Falta .env - ejecuta: cp .env.example .env}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Falta .env - ejecuta: cp .env.example .env}"
     volumes:
-      - veterinaria_db_data:/var/lib/postgresql/data
+      # Persistencia: los datos sobreviven a "docker compose down"
+      - veterinaria_datos:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U veterinaria_user -d veterinaria_plus"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: ./app
+    image: veterinaria-app:1.0
     container_name: veterinaria-app
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: docker
       DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: veterinaria_plus
-      DB_USER: veterinaria_user
-      DB_PASSWORD: veterinaria_pass
-    ports:
-      - "8080:8080"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
-      interval: 10s
-      timeout: 5s
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
       retries: 10
-      start_period: 30s
+      start_period: 60s
+
+  nginx:
+    build: ./nginx
+    image: veterinaria-nginx:1.0
+    container_name: veterinaria-nginx
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      app:
+        condition: service_healthy
 
 volumes:
-  veterinaria_db_data:
+  veterinaria_datos:
+    name: veterinaria_datos

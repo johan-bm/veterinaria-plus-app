@@ -42,3 +42,13 @@ Thumbs.db
 
 # JaCoCo / reportes de cobertura
 *.exec
+
+# Secretos y artefactos que nunca deben subirse
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+node_modules/
+venv/
+.venv/

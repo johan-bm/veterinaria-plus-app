@@ -3,7 +3,7 @@
 # (fuera de Docker) mientras la base de datos PostgreSQL sigue
 # corriendo en un contenedor Docker expuesto en localhost.
 #
-# Uso: ejecutar la app con la variable de entorno
+# Uso: definir DB_PASSWORD (la misma de .env) y ejecutar la app con
 #   SPRING_PROFILES_ACTIVE=local
 # o el parametro --spring.profiles.active=local
 # =========================================================
@@ -12,7 +12,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/veterinaria_plus
     username: veterinaria_user
-    password: veterinaria_pass
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
