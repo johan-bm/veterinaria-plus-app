@@ -30,6 +30,8 @@ La primera vez tarda entre 3 y 8 minutos (compila el proyecto dentro de Docker).
 
 Para dejarlo en segundo plano usa `docker compose up -d --build`.
 
+> **Linux:** si Docker responde `permission denied`, antepón `sudo` a los comandos `docker` (por ejemplo `sudo docker compose up --build`) o agrega tu usuario al grupo `docker`. En Windows y macOS no se usa `sudo`.
+
 ## Usuarios de prueba
 
 La aplicación **no tiene autenticación**: se entra directamente a http://localhost:8080 sin usuario ni contraseña.
@@ -108,7 +110,7 @@ Solo nginx publica un puerto al equipo. El detalle está en el [reporte técnico
 | Síntoma | Solución |
 |---|---|
 | `Falta .env - ejecuta: cp .env.example .env` | Copia la plantilla: `cp .env.example .env` |
-| `permission denied` al usar docker | Agrega tu usuario al grupo `docker` y vuelve a iniciar sesión, o usa `sudo` |
+| `permission denied` al usar docker (Linux) | Antepón `sudo` a los comandos, o agrega tu usuario al grupo `docker` (`sudo usermod -aG docker $USER`) y vuelve a iniciar sesión |
 | El puerto 8080 está ocupado | Cambia `APP_PORT` en `.env` (por ejemplo 9090) |
-| Cambié la contraseña en `.env` y falla la base de datos | PostgreSQL solo lee la contraseña al crear el volumen; ejecuta `docker compose down -v` y vuelve a iniciar |
+| La aplicación queda *unhealthy* con `password authentication failed` (ya había ejecutado el proyecto antes o cambié la contraseña en `.env`) | PostgreSQL solo lee la contraseña al crear el volumen `veterinaria_datos`, que se reutiliza aunque cambies de carpeta. Ejecuta `docker compose down -v` (con `sudo` en Linux si hace falta) y vuelve a iniciar |
 | La página no tiene estilos | Verifica tu conexión a internet (Bootstrap se carga desde un CDN) |
