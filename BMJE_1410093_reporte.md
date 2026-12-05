@@ -263,7 +263,7 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 ## 9. Gestión del proyecto: commits, tablero y pipeline
 
 - **Control de versiones:** Git y GitHub. Los commits describen cada cambio (modelo y servicios, pruebas, pipeline, reestructuración, contenedores y documentación).
-- **Tablero de tareas:** [GitHub Projects de Veterinaria+](https://github.com/users/johan-bm/projects/1/views/1), con las columnas *Todo*, *In Progress* y *Done* y tarjetas vinculadas a *issues* del repositorio.
+- **Tablero de tareas:** [GitHub Projects de Veterinaria+](https://github.com/users/johan-bm/projects/1/views/1), con las columnas *Todo*, *In Progress* y *Done* y tarjetas vinculadas a *issues* del repositorio anterior del proyecto, [johan-bm/veterinaria-plus](https://github.com/johan-bm/veterinaria-plus/issues). La versión que se evalúa es la de `veterinaria-plus-app`.
 - **Pipeline de integración y entrega continuas** (`.github/workflows/ci-cd.yml`):
 
 ![Pipeline de CI/CD](imagenes/pipeline_ci_cd.png)
@@ -273,8 +273,8 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 Antes de las tres etapas, el job **verify-deliverables** comprueba que existan los archivos obligatorios en la raíz, el permiso de ejecución de los scripts `.sh` (si los hay) y que `.env.example` no contenga secretos evidentes.
 
 1. **build-and-test:** compila, ejecuta las 103 pruebas y verifica la cobertura de JaCoCo; conserva los reportes como artefactos.
-2. **compose-smoke-test:** copia `.env.example` a `.env`, levanta los tres servicios, comprueba las pantallas y la API a través de Nginx y verifica la persistencia de datos.
-3. **publish-images:** solo al integrar a `main`, construye y publica las imágenes de `app`, `nginx` y `db` en GitHub Container Registry con las etiquetas del SHA del *commit* y `latest`. Usa el `GITHUB_TOKEN` del propio flujo, sin guardar secretos.
+2. **compose-smoke-test:** copia `.env.example` a `.env`, levanta los tres servicios, comprueba las pantallas, la hoja de estilos y la API a través de Nginx, y verifica que un registro creado por la API persista después de `down` y `up`.
+3. **publish-images:** solo al integrar a `main`, construye y publica las imágenes `veterinaria-plus-app-app`, `veterinaria-plus-app-nginx` y `veterinaria-plus-app-db` en GitHub Container Registry con las etiquetas del SHA del *commit* y `latest`. Usa el `GITHUB_TOKEN` del propio flujo, sin guardar secretos.
 
 ## 10. Limitaciones y trabajo futuro
 
