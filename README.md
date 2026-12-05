@@ -1,126 +1,96 @@
 # Veterinaria+
 
-Sistema de gestión integral para clínicas veterinarias. Proyecto académico
-desarrollado para la materia de Ingeniería de Software II.
+Aplicación web para administrar una clínica veterinaria (propietarios, mascotas, veterinarios, citas, medicamentos y reportes).
+Spring Boot + PostgreSQL + Nginx, empaquetada en **3 contenedores Docker**.
 
-## Descripción
+**Alumno:** Johan Emmanuel Bárcenas Mena · **Cuenta:** 1410093 · **Materia:** Tecnologías Computacionales I (LINC49), 2026B
 
-Veterinaria+ permite administrar mascotas, propietarios, veterinarios,
-citas médicas, historiales clínicos y medicamentos en una única plataforma
-web, con arquitectura monolítica MVC.
-
-## Stack tecnológico
-
-- **Backend:** Java 21, Spring Boot 3.4
-- **Persistencia:** Spring Data JPA + Hibernate, PostgreSQL 15
-- **Vista:** Thymeleaf + Bootstrap 5
-- **Internacionalización:** Español, Inglés y Francés
-- **Pruebas:** JUnit 5, Mockito, AssertJ, Spring MockMvc
-- **Cobertura:** JaCoCo (mínimo 80%)
-- **Contenedores:** Docker + Docker Compose
-- **CI/CD:** GitHub Actions
-
-## Cómo ejecutar el proyecto
-
-### Opción 1: Todo en Docker (recomendado para evaluación)
-
-Requiere tener Docker Desktop instalado y corriendo.
-
-```bash
-docker compose up -d --build
-```
-
-Esto levanta dos contenedores: la base de datos PostgreSQL y la aplicación
-Spring Boot. La aplicación queda disponible en `http://localhost:8080`.
-
-Para ver los logs de la aplicación:
-```bash
-docker compose logs -f app
-```
-
-Para detener todo:
-```bash
-docker compose down
-```
-
-Para detener y borrar también los datos de la base de datos:
-```bash
-docker compose down -v
-```
-
-### Opción 2: Aplicación local + base de datos en Docker (desarrollo)
-
-Útil para desarrollar desde NetBeans con recarga rápida.
-
-1. Levantar solo la base de datos:
-```bash
-docker run -d --name veterinaria-db -p 5432:5432 \
-  -e POSTGRES_DB=veterinaria_plus \
-  -e POSTGRES_USER=veterinaria_user \
-  -e POSTGRES_PASSWORD=veterinaria_pass \
-  postgres:15
-```
-
-2. Ejecutar la aplicación con el perfil `local`:
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=local
-```
-
-3. Abrir `http://localhost:8080`
-
-## Ejecutar las pruebas unitarias
-
-```bash
-mvn test
-```
-
-## Generar el reporte de cobertura (JaCoCo)
-
-```bash
-mvn clean test jacoco:report
-```
-
-El reporte HTML se genera en `target/site/jacoco/index.html`.
-
-## Estructura del proyecto
-
-```
-src/main/java/com/veterinariaplus/app/
-├── modelo/          Entidades JPA
-├── repositorio/      Repositorios Spring Data JPA
-├── servicio/          Interfaces de servicio (lógica de negocio)
-│   ├── impl/          Implementaciones de servicio
-│   └── disponibilidad/ Patrón Strategy (disponibilidad de veterinarios)
-├── controlador/       Controladores Spring MVC
-├── dto/                Data Transfer Objects
-├── evento/             Patrón Observer (eventos de cambio de estado)
-├── excepcion/          Excepciones de negocio
-└── config/             Configuración (i18n, auditoría)
-
-src/main/resources/
-├── templates/          Vistas Thymeleaf
-├── i18n/               Archivos de mensajes (ES/EN/FR)
-└── application*.yml    Configuración por perfil
-```
-
-## Patrones de diseño aplicados
-
-| Patrón | Ubicación |
+| Documento | Archivo |
 |---|---|
-| Repository | Paquete `repositorio` |
-| Service Layer | Paquete `servicio` |
-| DTO | Paquete `dto` |
-| Builder | `modelo.Tratamiento.Builder` |
-| Strategy | `servicio.disponibilidad` |
-| Observer (Spring Events) | `evento` |
-| Template Method | `modelo.EntidadBase` |
+| Reporte técnico | [BMJE_1410093_reporte.md](BMJE_1410093_reporte.md) |
+| Guía de estudio contestada | [BMJE_1410093_guia.md](BMJE_1410093_guia.md) |
 
-## Documentación adicional
+## Requisitos
 
-Ver carpeta `docs/` para el manual de usuario y el manual técnico
-(planteamiento del problema, requerimientos, casos de uso, diagrama de
-base de datos y diccionario de datos).
+- Docker Engine con Docker Compose v2 (`docker compose version`). En Windows/macOS basta Docker Desktop.
+- Git.
+- Conexión a internet la primera vez (descarga imágenes y dependencias) y para los estilos Bootstrap, que se cargan desde un CDN.
 
-## Profesor
+## Puesta en marcha (3 comandos)
 
-Ing. Julio César Sarandingua Quintero — Ingeniería de Software II
+```bash
+git clone https://github.com/johan-bm/veterinaria-plus.git
+cd veterinaria-plus
+cp .env.example .env            # único paso previo
+docker compose up --build
+```
+
+La primera vez tarda entre 3 y 8 minutos (compila el proyecto dentro de Docker). Cuando termine, abre **http://localhost:8080**.
+
+Para dejarlo en segundo plano usa `docker compose up -d --build`.
+
+## Usuarios de prueba
+
+La aplicación **no tiene autenticación**: se entra directamente a http://localhost:8080 sin usuario ni contraseña.
+
+Al iniciar se cargan datos de ejemplo para probar de inmediato: 2 propietarios, 2 mascotas (Firulais y Michi), 2 veterinarios, 2 medicamentos (uno con stock bajo, que activa la alerta de inicio) y 2 citas, además de los catálogos de especies y especialidades.
+
+## Comandos útiles
+
+| Acción | Comando |
+|---|---|
+| Ver el estado de los 3 contenedores | `docker compose ps` |
+| Ver la bitácora de la aplicación | `docker compose logs -f app` |
+| Detener (los datos **se conservan**) | `docker compose down` |
+| Volver a iniciar | `docker compose up -d` |
+| Detener y **borrar los datos** | `docker compose down -v` |
+| Cambiar el puerto | editar `APP_PORT` en `.env` y repetir `docker compose up -d` |
+
+## Pruebas unitarias
+
+Sin instalar Java ni Maven (se ejecutan dentro de un contenedor):
+
+```bash
+docker run --rm -v "$PWD/app":/app:Z -w /app maven:3.9-eclipse-temurin-21 mvn -B verify
+```
+
+Ejecuta las 89 pruebas con H2 en memoria y verifica que la cobertura de JaCoCo sea de al menos 60 %. El reporte HTML queda en `app/target/site/jacoco/index.html`.
+Con Java 21 y Maven instalados también sirve `cd app && mvn verify`.
+
+## Estructura del repositorio
+
+```
+compose.yaml            Orquesta los 3 servicios (db, app, nginx) y el volumen
+.env.example            Plantilla de configuración sin secretos reales (se copia a .env)
+app/                    Código de la aplicación + Dockerfile (2 etapas) + pom.xml + pruebas
+nginx/                  Dockerfile y nginx.conf del proxy reverso
+db/                     Dockerfile de PostgreSQL
+.github/workflows/      Pipeline de CI/CD (GitHub Actions)
+imagenes/               Diagramas usados en el reporte
+docs/                   Documentos de la primera etapa del proyecto (requerimientos, manual, plan de trabajo)
+BMJE_1410093_*.md       Reporte técnico y guía de estudio
+*.sh, *.desktop         Scripts de arranque e instalador de doble clic para Linux (opcionales)
+```
+
+## Arquitectura
+
+```
+Navegador → nginx (:8080→80) → app Spring Boot (:8080 interno) → db PostgreSQL (:5432 interno)
+                                                                     └─ volumen veterinaria_datos
+```
+
+Solo nginx publica un puerto al equipo. El detalle está en el [reporte técnico](BMJE_1410093_reporte.md).
+
+## Instalador de doble clic (Linux, opcional)
+
+En Fedora/Linux, `./instalar.sh` (o doble clic en `Instalar-Veterinaria.desktop`) instala Docker si falta, crea el icono *Veterinaria+* en el menú de aplicaciones, inicia todo y abre el navegador. `./iniciar.sh` y `./detener.sh` hacen lo mismo que `docker compose up/down` y funcionan también en macOS.
+
+## Problemas comunes
+
+| Síntoma | Solución |
+|---|---|
+| `Falta .env - ejecuta: cp .env.example .env` | Copia la plantilla: `cp .env.example .env` |
+| `permission denied` al usar docker | Agrega tu usuario al grupo `docker` y vuelve a iniciar sesión, o usa `sudo` |
+| El puerto 8080 está ocupado | Cambia `APP_PORT` en `.env` (por ejemplo 9090) |
+| Cambié la contraseña en `.env` y falla la base de datos | PostgreSQL solo lee la contraseña al crear el volumen; ejecuta `docker compose down -v` y vuelve a iniciar |
+| La página no tiene estilos | Verifica tu conexión a internet (Bootstrap se carga desde un CDN) |
