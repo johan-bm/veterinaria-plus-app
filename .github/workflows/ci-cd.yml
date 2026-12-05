@@ -80,6 +80,8 @@ jobs:
       - name: Comprobar pantallas y datos de ejemplo
         run: |
           curl -fs http://localhost:8080/mascotas | grep -q "Firulais"
+          curl -fs http://localhost:8080/api/mascotas | grep -q "Firulais"
+          curl -fs http://localhost:8080/api/medicamentos/stock-bajo | grep -q '"stockBajo":true'
           curl -fs -o /dev/null -w "propietarios: %{http_code}\n" http://localhost:8080/propietarios
 
       - name: Comprobar que los datos persisten tras down y up

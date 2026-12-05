@@ -48,6 +48,7 @@ El proyecto se desarrolló en dos etapas:
 | Citas | Agendar una cita y cambiar su estado (Agendada → Confirmada → Completada, o Cancelada con motivo). **Rechaza citas empalmadas** del mismo veterinario. |
 | Medicamentos | Catálogo con existencias y mínimo; reposición de stock; alerta en la pantalla de inicio si hay stock bajo. |
 | Reportes | Citas de un rango de fechas con estadísticas por estado. |
+| API REST | Consulta de mascotas, citas y medicamentos y alta de mascotas y citas en JSON bajo `/api` (sección 3.4). |
 | Idiomas | Interfaz en español, inglés y francés; la elección se recuerda en una cookie. |
 
 ### 2.2 Reglas de negocio
@@ -112,6 +113,25 @@ sequenceDiagram
     A->>D: SELECT mascotas
     A-->>N: HTML con el listado actualizado
 ```
+
+### 3.4 API REST
+
+Junto a las pantallas, la aplicación expone una API JSON bajo `/api` (paquete `api`) que reutiliza la misma capa de servicios, de modo que **las reglas de negocio son idénticas** por ambos caminos.
+
+| Método y ruta | Función | Respuestas |
+|---|---|---|
+| `GET /api/mascotas?texto=` | Lista o busca mascotas | 200 |
+| `GET /api/mascotas/{id}` | Detalle de una mascota | 200, 404 |
+| `POST /api/mascotas` | Crea una mascota | 201 con `Location`, 400 |
+| `GET /api/citas?desde=&hasta=` | Lista citas, con filtro opcional por rango de fechas | 200 |
+| `GET /api/citas/{id}` | Detalle de una cita | 200, 404 |
+| `POST /api/citas` | Agenda una cita validando disponibilidad | 201, 400, **409** si hay empalme |
+| `GET /api/medicamentos` | Catálogo con indicador `stockBajo` | 200 |
+| `GET /api/medicamentos/stock-bajo` | Medicamentos por debajo del mínimo | 200 |
+
+- Las respuestas usan *records* (`MascotaRespuesta`, `CitaRespuesta`, `MedicamentoRespuesta`) en lugar de las entidades JPA, para no exponer relaciones internas ni provocar referencias circulares al serializar.
+- `ApiExceptionHandler` traduce las excepciones de negocio a JSON estándar (RFC 9457): `RecursoNoEncontradoException` → 404, `ReglaDeNegocioException` → 409 y datos inválidos → 400 con el detalle por campo. Solo aplica a los `@RestController`, por lo que las pantallas web conservan su manejo propio.
+- Ejemplo: `curl http://localhost:8080/api/mascotas` devuelve las mascotas de ejemplo en JSON.
 
 ## 4. Modelo de datos
 
@@ -201,7 +221,7 @@ Autenticación de usuarios, TLS (HTTPS) en el proxy, gestor de secretos en lugar
 | Decisión | Alternativas consideradas | Razón |
 |---|---|---|
 | Monolito MVC con Spring Boot | Microservicios | Un equipo de una persona y un dominio pequeño: un solo despliegue y transacciones simples. |
-| Páginas renderizadas en el servidor (Thymeleaf) | API REST + aplicación de página única | Menos piezas, sin JavaScript propio y con internacionalización directa. |
+| Pantallas renderizadas en el servidor (Thymeleaf) y una API REST complementaria | Solo API REST con una aplicación de página única | Menos piezas y sin JavaScript propio para la interfaz; la API reutiliza los mismos servicios para integraciones. |
 | PostgreSQL | H2 o MySQL | Base relacional robusta y la imagen oficial es ligera. H2 se usa solo en pruebas. |
 | Nginx como proxy reverso | Publicar directamente la aplicación | Un único punto de entrada; la aplicación y la base quedan sin exponer. |
 | Dockerfile de dos etapas | Una sola etapa con Maven y JDK | Imagen final más pequeña y segura; cualquiera compila sin instalar Java. |
@@ -219,8 +239,8 @@ Autenticación de usuarios, TLS (HTTPS) en el proxy, gestor de secretos en lugar
 
 | Nivel | Qué se prueba | Cómo se ejecuta |
 |---|---|---|
-| Unitarias | 89 pruebas (JUnit 5, Mockito) sobre servicios, controladores, estrategia de disponibilidad, repositorios y modelo; base H2 en memoria | `cd app && mvn verify` o el comando de Docker del README |
-| Cobertura | JaCoCo mide la cobertura (≈ 62 %); el *build* falla si baja del 60 % | Incluida en `mvn verify`; reporte en `app/target/site/jacoco/index.html` |
+| Unitarias | 103 pruebas (JUnit 5, Mockito): 89 sobre servicios, controladores web, estrategia de disponibilidad, repositorios y modelo, y 14 sobre la API REST (códigos 200, 201, 400, 404 y 409); base H2 en memoria | `cd app && mvn verify` o el comando de Docker del README |
+| Cobertura | JaCoCo mide la cobertura; el *build* falla si baja del 60 % (≈ 62 % antes de añadir la API; el valor vigente está en el reporte del pipeline) | Incluida en `mvn verify`; reporte en `app/target/site/jacoco/index.html` |
 | Integración / humo | Se levantan los tres contenedores con `compose.yaml`, se consulta `/actuator/health` y `/mascotas`, y se comprueba que los datos persisten tras `down` y `up` | Job `compose-smoke-test` del pipeline |
 | Manual | Flujo de uso completo (tabla siguiente) | Siguiendo el README |
 
@@ -236,6 +256,8 @@ Autenticación de usuarios, TLS (HTTPS) en el proxy, gestor de secretos en lugar
 | 6 | Generar un reporte por rango de fechas | Listado y estadísticas por estado. |
 | 7 | Cambiar el idioma a inglés y francés | Toda la interfaz cambia y se conserva al recargar. |
 | 8 | `docker compose down` y luego `docker compose up -d` | Los registros creados siguen presentes. |
+| 9 | `curl http://localhost:8080/api/mascotas` | JSON con las mascotas de ejemplo (Firulais y Michi). |
+| 10 | `POST /api/citas` con un horario que se empalma | Respuesta 409 con el motivo en JSON. |
 
 Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamente.
 
@@ -249,15 +271,15 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 
 *Figura 4. Tres etapas: pruebas con cobertura, prueba de humo con Docker Compose y publicación de imágenes.*
 
-1. **build-and-test:** compila, ejecuta las 89 pruebas y verifica la cobertura de JaCoCo; conserva los reportes como artefactos.
-2. **compose-smoke-test:** copia `.env.example` a `.env`, levanta los tres servicios, comprueba la aplicación a través de Nginx y verifica la persistencia de datos.
+1. **build-and-test:** compila, ejecuta las 103 pruebas y verifica la cobertura de JaCoCo; conserva los reportes como artefactos.
+2. **compose-smoke-test:** copia `.env.example` a `.env`, levanta los tres servicios, comprueba las pantallas y la API a través de Nginx y verifica la persistencia de datos.
 3. **publish-images:** solo al integrar a `main`, construye y publica las imágenes de `app`, `nginx` y `db` en GitHub Container Registry con las etiquetas del SHA del *commit* y `latest`. Usa el `GITHUB_TOKEN` del propio flujo, sin guardar secretos.
 
 ## 10. Limitaciones y trabajo futuro
 
 - **No hay autenticación ni roles:** cualquier persona con acceso a la URL puede usar el sistema.
 - **Historial clínico y tratamientos** están implementados en el modelo y los servicios y verificados con pruebas unitarias, pero **sus pantallas no existen**.
-- **No hay una API REST** pública; la interfaz son páginas renderizadas en el servidor.
+- La **API REST** cubre mascotas, citas y medicamentos; propietarios y veterinarios solo se administran desde la interfaz web y la API no tiene autenticación.
 - Bootstrap se carga desde un **CDN**: sin internet las pantallas pierden sus estilos.
 - Las credenciales de `.env.example` son de **demostración**; en un uso real deben cambiarse antes del primer arranque.
 - La cobertura es de ≈ 62 %, por encima del mínimo exigido pero con margen de mejora.
