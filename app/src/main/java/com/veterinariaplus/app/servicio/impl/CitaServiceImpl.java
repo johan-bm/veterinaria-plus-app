@@ -149,10 +149,6 @@ public class CitaServiceImpl implements CitaService {
         return cambiarEstado(id, Cita.EstadoCita.COMPLETADA);
     }
 
-    // ---------------------------------------------------------------
-    // Métodos privados de soporte
-    // ---------------------------------------------------------------
-
     private Cita cambiarEstado(Long id, Cita.EstadoCita nuevoEstado) {
         Cita cita = citaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cita", id));
