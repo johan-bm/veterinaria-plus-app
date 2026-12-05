@@ -47,7 +47,7 @@ USER veterinaria
 EXPOSE 8080
 
 # Perfil "docker" por defecto: se conecta a la base de datos PostgreSQL
-# por el nombre de servicio "db" definido en docker-compose.yml.
+# por el nombre de servicio "db" definido en compose.yaml.
 ENV SPRING_PROFILES_ACTIVE=docker
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
