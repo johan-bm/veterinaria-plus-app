@@ -300,9 +300,6 @@ Los datos de ejemplo permiten ejecutar estas pruebas sin capturar nada previamen
 | Imágenes `postgres:15`, `nginx:stable-alpine`, `eclipse-temurin:21-jre-jammy`, `maven:3.9-eclipse-temurin-21` | Bases de los contenedores | Según cada imagen |
 | Acciones de GitHub: `checkout`, `setup-java`, `upload-artifact`, `setup-buildx`, `login`, `build-push` | Pipeline | MIT |
 
-### 11.2 Herramientas de inteligencia artificial
-
-
 ## 12. Referencias
 
 - Grubor, S. (2017). *Deployment with Docker*. Packt Publishing.
